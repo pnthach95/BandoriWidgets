@@ -52,7 +52,9 @@ local eventsURL = "https://bdon.yatta.moe/Resources/en/MasterParsed/events.json"
 local detailEventURL = "https://bdon.yatta.moe/Resources/en/MasterParsed/events/"
 local github = "https://api.github.com/repos/pnthach95/BandoriWidgets/releases/latest"
 local eventTypeName = {
-  [1] = "Challenge"
+  [1] = "Challenge Live",
+  [2] = "Trial Live",
+  [3] = ""
 }
 local displayLanguage = {
   [0] = "ja",
