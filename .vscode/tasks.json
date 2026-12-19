@@ -1,0 +1,107 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Rainmeter: Refresh skin",
+      "type": "process",
+      "command": "${config:rainSyntax.rainmeterPath}",
+      "args": [
+        "!Refresh",
+        "${command:rainSyntax.currentConfig}"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "clear": true
+      },
+      "icon": {
+        "id": "refresh"
+      }
+    },
+    {
+      "label": "Rainmeter: Refresh all skins",
+      "type": "process",
+      "command": "${config:rainSyntax.rainmeterPath}",
+      "args": [
+        "!RefreshApp"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "clear": true
+      },
+      "icon": {
+        "id": "sync"
+      }
+    },
+    {
+      "label": "Rainmeter: Restart Rainmeter",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "& '${config:rainSyntax.rainmeterPath}' !Quit; Start-Sleep -Seconds 2; Start-Process -FilePath '${config:rainSyntax.rainmeterPath}'"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "clear": true
+      },
+      "icon": {
+        "id": "debug-restart"
+      }
+    },
+    {
+      "label": "Rainmeter: Start Rainmeter",
+      "type": "process",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "Start-Process -FilePath '${config:rainSyntax.rainmeterPath}'"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "clear": true
+      },
+      "icon": {
+        "id": "play"
+      }
+    },
+    {
+      "label": "Rainmeter: Stop Rainmeter",
+      "type": "process",
+      "command": "${config:rainSyntax.rainmeterPath}",
+      "args": [
+        "!Quit"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "clear": true
+      },
+      "icon": {
+        "id": "debug-stop"
+      }
+    },
+    {
+      "label": "Rainmeter: Open log window",
+      "type": "process",
+      "command": "${config:rainSyntax.rainmeterPath}",
+      "args": [
+        "!About",
+        "Log"
+      ],
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent",
+        "clear": true
+      },
+      "icon": {
+        "id": "output"
+      }
+    }
+  ]
+}

@@ -66,8 +66,14 @@ local function eventTypeName(name)
 end
 
 local fetch = require("fetch")
-local json = require("json").decode
+local glass = require("glass")
 local eventsURL = "https://bestdori.com/api/events/all.5.json"
+
+
+if true then
+  glass( rain.hwnd, { effect  = 'acrylic', corners = 'round' })
+end
+
 
 function rain:init()
   ---@type integer 1 is JP, 2 is EN, 3 is TW, 4 is CN, 5 is KR
@@ -76,12 +82,11 @@ function rain:init()
   local response = fetch(eventsURL)
 
   if response.ok then
-    local eventsText = response:text()
-    if not eventsText then
+    ---@type table<string, BandoriEvent>
+    local data = response:json()
+    if not data then
       error('Failed to get data')
     else
-      ---@type table<string, BandoriEvent>
-      local data = json(eventsText)
       --Previous event ID
       local prevEvent = ''
       --Current event ID
@@ -169,12 +174,11 @@ function rain:init()
   ---@type FetchResponse
   local githubRes = fetch(github)
   if githubRes.ok then
-    local gitResText = githubRes:text()
-    if not gitResText then
+      ---@type table<"tag_name", string>
+    local gitResJson = githubRes:json()
+    if not gitResJson then
       error('Failed to check version')
     else
-      ---@type table<"tag_name", string>
-      local gitResJson = json(gitResText)
       local gitVersion = parseVersion(gitResJson.tag_name)
       local currentVersion = parseVersion(rain:var("Version"))
       if gitVersion.major > currentVersion.major then

@@ -42,7 +42,7 @@ TitleJP=JP Event Info
 JPImage=img
 
 ; Background color
-JPBGColor=255,255,255,0
+JPBGColor=255,255,255,1
 
 ; Border color
 JPBorderColor=207,207,207,0
@@ -61,7 +61,7 @@ ENImage=img
 TitleEN=EN Event Info
 
 ; Background color
-ENBGColor=255,255,255,0
+ENBGColor=255,255,255,1
 
 ; Border color
 ENBorderColor=207,207,207,0
@@ -80,7 +80,7 @@ TWImage=img
 TitleTW=TW Event Info
 
 ; Background color
-TWBGColor=255,255,255,0
+TWBGColor=255,255,255,1
 
 ; Border color
 TWBorderColor=207,207,207,0
@@ -99,7 +99,7 @@ CNImage=img
 TitleCN=CN Event Info
 
 ; Background color
-CNBGColor=255,255,255,0
+CNBGColor=255,255,255,1
 
 ; Border color
 CNBorderColor=207,207,207,0

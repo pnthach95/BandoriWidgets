@@ -47,7 +47,8 @@
 
 local meter = require("meter")
 local fetch = require("fetch")
-local json = require("json").decode
+local glass = require("glass")
+local tooltip = require("tooltip")
 local eventsURL = "https://bdon.yatta.moe/Resources/en/MasterParsed/events.json"
 local detailEventURL = "https://bdon.yatta.moe/Resources/en/MasterParsed/events/"
 local github = "https://api.github.com/repos/pnthach95/BandoriWidgets/releases/latest"
@@ -63,6 +64,43 @@ local displayLanguage = {
   [3] = "zh-Hans",
   [4] = "ko"
 }
+
+local memberCards
+
+if true then
+  glass( rain.hwnd, { effect  = 'acrylic', corners = 'round' })
+end
+
+--- Meter callback event. Create and destroy tooltips.
+local activeTT
+local function mouseevent(self, event)
+  local index = self.name:sub(-1)
+  local card  = self.name:find("MeterMemberCard")
+  local band  = self.name:find("MeterBand")
+
+  local varName
+  if card then
+    varName = "memberCardId".. index .."Bonus"
+  elseif band then
+    varName = "bandId".. index .."Bonus"
+  else
+    varName = "cardType".. index .."Bonus"
+  end
+
+	if event.type == 'over' then
+		activeTT = tooltip( rain:var(varName), {
+			title           = card and "ℹ️ ".. rain:var("memberCardId".. index .."Title") or nil,
+			backdrop        = 'acrylic',
+			backdropCorner  = 'round',
+			dark            = true,
+			fadeDuration    = 200,
+			backgroundColor = 0x00000080,
+		})
+
+	else
+		activeTT:destroy()
+	end
+end
 
 ---Convert string to slug
 ---@param str string
@@ -138,12 +176,11 @@ function rain:init()
   local response = fetch(eventsURL)
 
   if response.ok then
-    local eventsText = response:text()
-    if not eventsText then
+      ---@type table<"items", table<string, Event>>
+    local events = response:json()
+    if not events then
       error('Failed to get data')
     else
-      ---@type table<"items", table<string, Event>>
-      local events = json(eventsText)
       local currentEventId = "0"
       local lastEventId = "0"
       local currentTime = os.time()
@@ -164,84 +201,81 @@ function rain:init()
       local endAt = events.items[currentEventId].endAt
       local eventType = events.items[currentEventId].type
       local name = events.items[currentEventId].name[lang + 1]
-      rain:bang("!SetVariable", "eventName", name)
-      rain:bang("!SetVariable", "logoImg", logoImg)
-      rain:bang("!SetVariable", "bgImg", bgImg)
-      rain:bang("!SetVariable", "eventId", currentEventId..'/'..toSlug(events.items[currentEventId].name[2]))
-      rain:bang("!SetVariable", "startAt", startAt)
-      rain:bang("!SetVariable", "endAt", endAt)
-      rain:bang("!SetVariable", "displayLanguage", displayLanguage[lang])
+      rain:var("eventName", name)
+      rain:var("logoImg", logoImg)
+      rain:var("bgImg", bgImg)
+      rain:var("eventId", currentEventId..'/'..toSlug(events.items[currentEventId].name[2]))
+      rain:var("startAt", startAt)
+      rain:var("endAt", endAt)
+      rain:var("displayLanguage", displayLanguage[lang])
       meter("MeterEventType"):text(eventTypeName[eventType] or eventType):update()
 
     ---@type FetchResponse
       local detailResponse = fetch(detailEventURL..currentEventId..'.json')
       if detailResponse.ok then
-        local detailText = detailResponse:text()
-        if not detailText then
-          error("Failed to get detail")
-        else
-          ---@type EventDetail
-          local detail = json(detailText)
-          local effects = detail.effects
-          local supportCards = detail.refs.supportCards
-          local memberCards = detail.refs.memberCards
-          ---@type integer[]
-          local memberCardIds = {}
-          ---@type integer[]
-          local memberCardBonus = {}
-          ---@type integer[]
-          local bandIds = {}
-          ---@type integer[]
-          local bandBonus = {}
-          ---@type integer[]
-          local cardTypes = {}
-          ---@type integer[]
-          local cardBonus = {}
-          for _, v in ipairs(effects) do
-            if v.memberCardId and not table.contains(memberCardIds, v.memberCardId) then
-              table.insert(memberCardIds, v.memberCardId)
-              table.insert(memberCardBonus, v.rankEffects[5])
-            end
-            if v.bandId and not table.contains(bandIds, v.bandId) then
-              table.insert(bandIds, v.bandId)
-              table.insert(bandBonus, v.rankEffects[5])
-            end
-            if v.cardType and not table.contains(cardTypes, v.cardType) then
-              table.insert(cardTypes, v.cardType)
-              table.insert(cardBonus, v.rankEffects[5])
+        ---@type EventDetail
+        local detail = detailResponse:json()
+        assert(detail, "Failed to get detail")
+        ---@type EventDetail
+        local effects = detail.effects
+        local supportCards = detail.refs.supportCards
+        memberCards = detail.refs.memberCards
+        ---@type integer[]
+        local memberCardIds = {}
+        ---@type integer[]
+        local memberCardBonus = {}
+        ---@type integer[]
+        local bandIds = {}
+        ---@type integer[]
+        local bandBonus = {}
+        ---@type integer[]
+        local cardTypes = {}
+        ---@type integer[]
+        local cardBonus = {}
+        for _, v in ipairs(effects) do
+          if v.memberCardId and not table.contains(memberCardIds, v.memberCardId) then
+            table.insert(memberCardIds, v.memberCardId)
+            table.insert(memberCardBonus, v.rankEffects[5])
+          end
+          if v.bandId and not table.contains(bandIds, v.bandId) then
+            table.insert(bandIds, v.bandId)
+            table.insert(bandBonus, v.rankEffects[5])
+          end
+          if v.cardType and not table.contains(cardTypes, v.cardType) then
+            table.insert(cardTypes, v.cardType)
+            table.insert(cardBonus, v.rankEffects[5])
+          end
+        end
+        for _, v in pairs(supportCards) do
+          rain:var("snapId", v.id)
+          break
+        end
+        for i, v in ipairs(memberCardIds) do
+          ---@type EventMemberCard|nil
+          local memberCard = nil
+          for _, vv in pairs(memberCards) do
+            if vv.id == v then
+              memberCard = vv
+              break
             end
           end
-          for _, v in pairs(supportCards) do
-            rain:bang("!SetVariable", "snapId", v.id)
-            break
+          rain:var("memberCardId"..i, v)
+          if (memberCard ~= nil)then
+            rain:var("memberCardId"..i.."Title", memberCard.name[lang+1])
+            rain:var("memberCardId"..i.."Bonus", memberCard.subtitle[lang+1]..": +"..(memberCardBonus[i]/100).."%")
           end
-          for i, v in ipairs(memberCardIds) do
-            ---@type EventMemberCard|nil
-            local memberCard = nil
-            for _, vv in pairs(memberCards) do
-              if vv.id == v then
-                memberCard = vv
-                break
-              end
-            end
-            rain:bang("!SetVariable", "memberCardId"..i, v)
-            if (memberCard ~= nil)then
-              rain:bang("!SetVariable", "memberCardId"..i.."Title", memberCard.name[lang+1])
-              rain:bang("!SetVariable", "memberCardId"..i.."Bonus", memberCard.subtitle[lang+1]..": +"..(memberCardBonus[i]/100).."%")
-            end
-            rain:bang("!SetOption", "MeterMemberCardId"..i, "Hidden", 0)
-            rain:bang("!CommandMeasure", "MemberCardImg"..i, "Update")
-          end
-          for i, v in ipairs(bandIds) do
-            rain:bang("!SetVariable", "bandId"..i, v)
-            rain:bang("!SetVariable", "bandId"..i.."Bonus", bandName(v).." +"..(bandBonus[i]/100).."%")
-            rain:bang("!SetOption", "MeterBandId"..i, "Hidden", 0)
-          end
-          for i, v in ipairs(cardTypes) do
-            rain:bang("!SetVariable", "cardType"..i, v)
-            rain:bang("!SetVariable", "cardType"..i.."Bonus", attributeName(v).." +"..(cardBonus[i]/100).."%")
-            rain:bang("!SetOption", "MeterCardType"..i, "Hidden", 0)
-          end
+          meter("MeterMemberCardId".. i):event( 'over leave', mouseevent ):show()
+          rain:bang("!CommandMeasure", "MemberCardImg"..i, "Update")
+        end
+        for i, v in ipairs(bandIds) do
+          rain:var("bandId"..i, v)
+          rain:var("bandId"..i.."Bonus", bandName(v).." +"..(bandBonus[i]/100).."%")
+          meter("MeterBandId".. i):event( 'over leave', mouseevent ):show()
+        end
+        for i, v in ipairs(cardTypes) do
+          rain:var("cardType"..i, v)
+          rain:var("cardType"..i.."Bonus", attributeName(v).." +"..(cardBonus[i]/100).."%")
+          meter("MeterCardType".. i):event( 'over leave', mouseevent ):show()
         end
       end
     end
@@ -250,12 +284,11 @@ function rain:init()
   ---@type FetchResponse
   local githubRes = fetch(github)
   if githubRes.ok then
-    local gitResText = githubRes:text()
-    if not gitResText then
+    ---@type table<"tag_name", string>
+    local gitResJson = githubRes:json()
+    if not gitResJson then
       error('Failed to check version')
     else
-      ---@type table<"tag_name", string>
-      local gitResJson = json(gitResText)
       local gitVersion = parseVersion(gitResJson.tag_name)
       local currentVersion = parseVersion(rain:var("Version"))
       if gitVersion.major > currentVersion.major then
