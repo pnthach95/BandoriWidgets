@@ -33,7 +33,7 @@ Second="s"
 DisplayLang=1
 
 ; Background color
-BGColor=255,255,255,0
+BGColor=255,255,255,1
 
 ; Border color
 BorderColor=207,207,207,0

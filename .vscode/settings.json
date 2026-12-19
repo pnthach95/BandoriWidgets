@@ -2,5 +2,63 @@
   "Lua.diagnostics.globals": [
     "SKIN",
     "rain"
+  ],
+
+  "Lua.diagnostics.globals": [
+    "SKIN",
+    "rain"
+  ],
+
+  "chat.disableAIFeatures": false,
+
+  /*
+    * Sidebar Config
+    */
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "README*": "TODO.md, README*.md, AUTHORS, Authors, BACKERS*, Backers*, CHANGELOG*, CITATION*, CODEOWNERS, CODE_OF_CONDUCT*, CONTRIBUTING*, CONTRIBUTORS, COPYING*, CREDITS, Changelog*, Citation*, Code_Of_Conduct*, Codeowners, Contributing*, Contributors, Copying*, Credits, GOVERNANCE.MD, Governance.md, HISTORY.MD, History.md, LICENSE*, License*, MAINTAINERS, Maintainers, README-*, README_*, RELEASE_NOTES*, ROADMAP.MD, Readme-*, Readme_*, Release_Notes*, Roadmap.md, SECURITY.MD, SPONSORS*, Security.md, Sponsors*, authors, backers*, changelog*, citation*, code_of_conduct*, codeowners, contributing*, contributors, copying*, credits, governance.md, history.md, license*, maintainers, readme-*, readme_*, release_notes*, roadmap.md, security.md, sponsors*",
+    ".editorconfig": "cspell.json, .clang-format",
+    "*.sln": "*.vcxproj, *.vcxproj.user, *.rc, *.filters, packages.config",
+  },
+
+  "search.exclude": {
+    "**/.git" : true
+  },
+
+  "material-icon-theme.files.associations": {
+    "tasks.json": "vscode",
+    "settings.json": "vscode",
+    "extensions.json": "vscode",
+    "CN event info/cn.ini": "liquid",
+    "EN Special Room/enroom.ini": "liquid",
+    "JP event info/jp.ini": "liquid",
+    "JP Special Room/jproom.ini": "liquid",
+    "Our Notes/event.ini": "liquid",
+    "TW event info/tw.ini": "liquid",
+    "WW event info/ww.ini": "liquid",
+    "*.inc": "controller",
+    "*.depot": "deepsource"
+  },
+
+
+  "material-icon-theme.folders.associations": {
+    "@Resources": "tools",
+    "CN event info": "layout",
+    "EN Special Room": "layout",
+    "JP event info": "layout",
+    "JP Special Room": "layout",
+    "Our Notes": "layout",
+    "TW event info": "layout",
+    "WW event info": "layout"
+  },
+
+  "material-icon-theme.folders.customClones": [
+    {
+      "name": "root-folder",
+      "base": "home",
+      "color": "deep-orange-500",
+      "lightColor": "orange-500",
+      "rootFolderNames": ["BandoriWidgets"]
+    }
   ]
 }
