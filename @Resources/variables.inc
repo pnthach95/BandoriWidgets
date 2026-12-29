@@ -1,4 +1,6 @@
 [Variables]
+Version=3.7
+
 ; Default font, Karla, supports only english
 Font=Karla
 ; Your UTC offset (ex: -3, 0, 8...) https://www.timeanddate.com/time/map/
