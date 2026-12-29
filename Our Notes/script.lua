@@ -45,6 +45,8 @@
 ---@field minor integer
 --#endregion
 
+local totalBands = 5
+local totalCardTypes = 5
 local meter = require("meter")
 local fetch = require("fetch")
 local json = require("json").decode
@@ -232,15 +234,25 @@ function rain:init()
             rain:bang("!SetOption", "MeterMemberCardId"..i, "Hidden", 0)
             rain:bang("!CommandMeasure", "MemberCardImg"..i, "Update")
           end
-          for i, v in ipairs(bandIds) do
-            rain:bang("!SetVariable", "bandId"..i, v)
-            rain:bang("!SetVariable", "bandId"..i.."Bonus", bandName(v).." +"..(bandBonus[i]/100).."%")
-            rain:bang("!SetOption", "MeterBandId"..i, "Hidden", 0)
+          if #bandIds == totalBands then
+            rain:bang("!SetVariable", "allBands", bandBonus[1]/100)
+            rain:bang("!SetOption", "MeterAllBands", "Hidden", 0)
+          else
+            for i, v in ipairs(bandIds) do
+              rain:bang("!SetVariable", "bandId"..i, v)
+              rain:bang("!SetVariable", "bandId"..i.."Bonus", bandName(v).." +"..(bandBonus[i]/100).."% (Max)")
+              rain:bang("!SetOption", "MeterBandId"..i, "Hidden", 0)
+            end
           end
-          for i, v in ipairs(cardTypes) do
-            rain:bang("!SetVariable", "cardType"..i, v)
-            rain:bang("!SetVariable", "cardType"..i.."Bonus", attributeName(v).." +"..(cardBonus[i]/100).."%")
-            rain:bang("!SetOption", "MeterCardType"..i, "Hidden", 0)
+          if #cardTypes == totalCardTypes then
+            rain:bang("!SetVariable", "allCardTypes", cardBonus[1]/100)
+            rain:bang("!SetOption", "MeterAllCardTypes", "Hidden", 0)
+          else
+            for i, v in ipairs(cardTypes) do
+              rain:bang("!SetVariable", "cardType"..i, v)
+              rain:bang("!SetVariable", "cardType"..i.."Bonus", attributeName(v).." +"..(cardBonus[i]/100).."%")
+              rain:bang("!SetOption", "MeterCardType"..i, "Hidden", 0)
+            end
           end
         end
       end
